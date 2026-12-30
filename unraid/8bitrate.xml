@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>8bitrate</Name>
+  <Repository>ghcr.io/clucraft/8bitrate:latest</Repository>
+  <Registry>https://github.com/clucraft/8bitrate/pkgs/container/8bitrate</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/clucraft/8bitrate/issues</Support>
+  <Project>https://github.com/clucraft/8bitrate</Project>
+  <Overview>A pixel-art watch monitor for Plex. See who is watching right now, keep the full history, send a weekly newsletter of new additions, and bring everything over from Tautulli with one click.</Overview>
+  <Category>MediaServer:Other Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8182]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/clucraft/8bitrate/main/unraid/8bitrate.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/clucraft/8bitrate/main/docs/icon.png</Icon>
+  <Config Name="Web interface" Target="8182" Default="8182" Mode="tcp" Description="Port for the web interface" Type="Port" Display="always" Required="true" Mask="false">8182</Config>
+  <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/8bitrate" Mode="rw" Description="Database, backups and artwork cache" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/8bitrate</Config>
+  <Config Name="Tautulli appdata" Target="/tautulli" Default="/mnt/user/appdata/tautulli" Mode="ro" Description="Your Tautulli folder (the one that holds tautulli.db). Read-only and only used for the import. You can remove it afterwards." Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/tautulli</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User that owns the files" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group that owns the files" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

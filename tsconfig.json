@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx", "jsxImportSource": "preact",
+    "strict": true, "noEmit": true, "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": ["server", "shared", "web/src", "test", "demo", "vite.config.ts"]
+}

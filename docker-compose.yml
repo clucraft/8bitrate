@@ -1,0 +1,15 @@
+services:
+  8bitrate:
+    image: ghcr.io/clucraft/8bitrate:latest
+    container_name: 8bitrate
+    restart: unless-stopped
+    ports:
+      - 8182:8182
+    environment:
+      TZ: Europe/London # newsletters and graphs follow this time zone
+      PUID: 99
+      PGID: 100
+    volumes:
+      - ./config:/config
+      # Only needed for the import. Read-only, so Tautulli's data cannot be changed.
+      - /path/to/tautulli:/tautulli:ro

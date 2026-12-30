@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+config/
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+config.ini
+*.log
+.DS_Store

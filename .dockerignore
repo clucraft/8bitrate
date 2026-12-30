@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+data
+config
+test
+docs
+unraid
+*.db
+*.log
+.env*
+config.ini
+docker/smoke.sh
+README.md
+docker-compose.yml

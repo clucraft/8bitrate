@@ -1,0 +1,36 @@
+{
+  "name": "8bitrate",
+  "version": "1.0.0",
+  "description": "A pixel-art watch monitor for Plex. Live activity, history, stats, weekly newsletters and a one-click Tautulli import.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/index.ts",
+    "dev": "node --watch server/index.ts",
+    "demo": "node demo/run.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.7",
+    "nodemailer": "^11.4.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource/departure-mono": "^6.0.1",
+    "@fontsource/jersey-15": "^6.0.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/ws": "^8.18.2",
+    "preact": "^11.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
