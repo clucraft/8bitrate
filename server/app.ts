@@ -33,6 +33,9 @@ export function createApp() {
   // The Tautulli-style API has its own key check and must be matched before the cookie-guarded one.
   compatRoutes(app)
   apiRoutes(app)
+  // Tautulli's own page addresses, for links in request apps and old newsletters.
+  for (const [path, key, to] of [['/info', 'rating_key', 'item'], ['/user', 'user_id', 'users'], ['/library', 'section_id', 'libraries']] as const)
+    app.get(path, c => { const id = c.req.query(key) ?? ''; return c.redirect(/^\d+$/.test(id) ? `/${to}/${id}` : '/') })
   app.get('*', c => {
     let p = normalize(join(DIST, decodeURIComponent(c.req.path)))
     if (!(p + sep).startsWith(DIST + sep)) return c.notFound()

@@ -296,6 +296,23 @@ test('Tautulli-style API: key required, all commands answer', async () => {
   assert.equal((await v2('cmd=pms_image_proxy&img=/library/metadata/100/thumb/1')).headers.get('content-type'), 'image/png')
 })
 
+test('a resumed play is listed by its latest sitting, and days count back from now', async () => {
+  const key = cfg.api_key, now = Math.floor(Date.now() / 1000), v2 = async (q: string) => (await call('GET', `/api/v2?apikey=${key}&${q}`)).json.response.data
+  const add = (id: number, ref: number, rk: number, started: number) => run("INSERT INTO history (id, ref_id, source, started, stopped, seconds, title, full_title, media_type, rating_key, user_id) VALUES (?, ?, 'order', ?, ?, 600, 'T', 'T', 'movie', ?, 987654)", id, ref, started, started + 600, rk)
+  add(900001, 900001, 71, now - 60 * 86400); add(900002, 900002, 72, now - 5 * 86400); add(900003, 900001, 71, now - 86400 - 300)
+  const h = (await v2('cmd=get_history&grouping=1&order_column=date&order_dir=desc&user_id=987654')).data
+  assert.deepEqual(h.map((r: any) => [r.rating_key, r.date, r.started]), [[71, now - 86400 - 300, now - 60 * 86400], [72, now - 5 * 86400, now - 5 * 86400]])
+  assert.deepEqual((await call('GET', '/api/history?user_id=987654')).json.rows.map((r: any) => r.rating_key), [71, 72])
+  // Began more than a day ago but ended within it: Tautulli counts that.
+  assert.deepEqual((await v2('cmd=get_user_watch_time_stats&user_id=987654&grouping=1')).map((t: any) => [t.query_days, t.total_plays]), [[1, 1], [7, 2], [30, 2], [0, 2]])
+  run("DELETE FROM history WHERE source='order'")
+})
+
+test('Tautulli page addresses lead to the matching page', async () => {
+  const to = async (p: string) => (await fetch(base + p, { redirect: 'manual' })).headers.get('location')
+  assert.deepEqual([await to('/info?rating_key=123'), await to('/user?user_id=5'), await to('/library?section_id=2'), await to('/info?rating_key=//evil.example')], ['/item/123', '/users/5', '/libraries/2', '/'])
+})
+
 test('secrets stay out of settings and logs', async () => {
   setSettings({ smtp: { ...cfg.smtp, pass: 'hunter2hunter2' } })
   const { log } = await import('../server/core.ts')

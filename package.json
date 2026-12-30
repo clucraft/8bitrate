@@ -1,6 +1,6 @@
 {
   "name": "8bitrate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A pixel-art watch monitor for Plex. Live activity, history, stats, weekly newsletters and a one-click Tautulli import.",
   "type": "module",
   "license": "MIT",

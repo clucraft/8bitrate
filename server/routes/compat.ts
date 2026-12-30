@@ -65,7 +65,7 @@ const chart = (name: GraphName) => (q: Row) => {
   return { categories: c.categories, series: c.series.map(x => ({ name: names[x.key] ?? x.key, data: x.data })) }
 }
 const days = (q: Row) => (q.query_days ? String(q.query_days).split(',').map(x => int(x)) : [1, 7, 30, 0])
-const times = (f: HistoryFilter, q: Row) => watchTimes(f, days(q)).map(t => ({ query_days: t.days, total_plays: t.plays, total_time: t.seconds }))
+const times = (f: HistoryFilter, q: Row) => watchTimes(f, days(q), true).map(t => ({ query_days: t.days, total_plays: t.plays, total_time: t.seconds }))
 const page = (rows: Row[], q: Row) => { const f = q.search ? rows.filter(r => JSON.stringify(r).toLowerCase().includes(String(q.search).toLowerCase())) : rows, a = int(q.start); return { draw: int(q.draw, 1), recordsTotal: rows.length, recordsFiltered: f.length, data: f.slice(a, a + int(q.length, 25)) } }
 const userRow = (u: Row) => ({ row_id: u.user_id, user_id: u.user_id, username: u.username, friendly_name: u.friendly_name || u.username, email: s(u.email), thumb: s(u.thumb), user_thumb: s(u.thumb), is_active: u.is_active, is_admin: u.is_admin, is_home_user: u.is_home, is_restricted: u.is_restricted, keep_history: u.keep_history, do_notify: u.do_notify, allow_guest: 0, deleted_user: 0 })
 
@@ -89,7 +89,7 @@ const COMMANDS: Record<string, (q: Row) => unknown> = {
     return {
       draw: int(q.draw, 1), recordsTotal: total.total, recordsFiltered: r.total, total_duration: span(total.seconds), filter_duration: span(r.seconds),
       data: r.rows.map(h => ({
-        date: h.started, started: h.started, stopped: h.stopped, duration: h.seconds, play_duration: h.seconds, paused_counter: h.paused, reference_id: h.ref_id, row_id: h.id, id: h.id, group_count: h.parts, group_ids: h.ids,
+        date: h.last_started, started: h.started, stopped: h.stopped, duration: h.seconds, play_duration: h.seconds, paused_counter: h.paused, reference_id: h.ref_id, row_id: h.id, id: h.id, group_count: h.parts, group_ids: h.ids,
         user_id: h.user_id, user: h.user, friendly_name: h.user, player: h.player, platform: h.platform, product: h.product, ip_address: h.ip, location: h.location, machine_id: h.machine_id, secure: h.secure, relayed: h.relayed,
         media_type: h.media_type, live: h.live ?? 0, rating_key: h.rating_key, parent_rating_key: h.parent_rating_key ?? '', grandparent_rating_key: h.grandparent_rating_key ?? '', title: h.title, parent_title: s(h.parent_title), grandparent_title: s(h.grandparent_title), full_title: h.full_title, original_title: s(h.original_title),
         media_index: h.media_index ?? '', parent_media_index: h.parent_media_index ?? '', year: h.year ?? '', originally_available_at: s(h.originally_available_at), guid: s(h.guid), thumb: s(h.grandparent_thumb ?? h.thumb), transcode_decision: h.decision, percent_complete: h.percent, watched_status: h.watched ? 1 : h.percent >= 75 ? 0.75 : h.percent >= 50 ? 0.5 : h.percent >= 25 ? 0.25 : 0,

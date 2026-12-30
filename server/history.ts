@@ -31,7 +31,7 @@ export function writePlay(values: Row): number {
 
 export interface HistoryFilter {
   user_id?: string; section_id?: string; media_type?: string; decision?: string; rating_key?: string; parent_rating_key?: string
-  grandparent_rating_key?: string; any_key?: string; platform?: string; search?: string; after?: number; before?: number; ref_id?: string; guid?: string; watched?: string
+  grandparent_rating_key?: string; any_key?: string; platform?: string; search?: string; after?: number; stopped_after?: number; before?: number; ref_id?: string; guid?: string; watched?: string
 }
 const list = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
 
@@ -53,6 +53,7 @@ export function where(f: HistoryFilter, prefix = '') {
   if (f.any_key) { const k = int(f.any_key); sql.push(`(${prefix}rating_key=? OR ${prefix}parent_rating_key=? OR ${prefix}grandparent_rating_key=?)`); args.push(k, k, k) }
   if (f.watched) { sql.push(`${prefix}watched=?`); args.push(int(f.watched)) }
   if (f.after) { sql.push(`${prefix}started>=?`); args.push(f.after) }
+  if (f.stopped_after) { sql.push(`${prefix}stopped>=?`); args.push(f.stopped_after) }
   if (f.before) { sql.push(`${prefix}started<?`); args.push(f.before) }
   if (f.search) {
     const s = `%${f.search.replace(/[\\%_]/g, '\\$&')}%`
@@ -63,7 +64,8 @@ export function where(f: HistoryFilter, prefix = '') {
 }
 
 const SORT_SQL: Record<string, string> = {
-  started: 'g.started', stopped: 'g.stopped', seconds: 'g.seconds', paused: 'g.paused', full_title: 'h.full_title COLLATE NOCASE',
+  // By the latest sitting: something begun months ago and resumed today belongs at the top.
+  started: 'g.last_started', stopped: 'g.stopped', seconds: 'g.seconds', paused: 'g.paused', full_title: 'h.full_title COLLATE NOCASE',
   user: 'COALESCE(u.friendly_name, u.username, h.user) COLLATE NOCASE', player: 'h.player COLLATE NOCASE', platform: 'h.platform COLLATE NOCASE', product: 'h.product COLLATE NOCASE', ip: 'h.ip', percent: 'percent',
 }
 
@@ -77,13 +79,13 @@ export function queryHistory(f: HistoryFilter, o: { grouped?: boolean; sort?: st
   const sort = o.sort && o.sort in SORT_SQL ? o.sort : 'started', dir = o.dir === 'asc' ? 'ASC' : 'DESC'
   const limit = Math.min(Math.max(o.limit ?? 25, 1), 5000), offset = Math.max(o.offset ?? 0, 0)
   const groups = grouped
-    ? `SELECT MAX(h.id) id, MIN(h.started) started, MAX(h.stopped) stopped, SUM(h.seconds) seconds, SUM(h.paused) paused, COUNT(*) parts, GROUP_CONCAT(h.id) ids,
+    ? `SELECT MAX(h.id) id, MIN(h.started) started, MAX(h.started) last_started, MAX(h.stopped) stopped, SUM(h.seconds) seconds, SUM(h.paused) paused, COUNT(*) parts, GROUP_CONCAT(h.id) ids,
         MAX(h.watched) watched, MAX(h.view_offset) reached, MAX(CASE h.decision WHEN 'transcode' THEN 2 WHEN 'copy' THEN 1 ELSE 0 END) worst
        FROM history h WHERE ${w.sql} GROUP BY h.ref_id`
-    : `SELECT h.id, h.started, h.stopped, h.seconds, h.paused, 1 parts, h.id ids, h.watched, h.view_offset reached,
+    : `SELECT h.id, h.started, h.started last_started, h.stopped, h.seconds, h.paused, 1 parts, h.id ids, h.watched, h.view_offset reached,
         CASE h.decision WHEN 'transcode' THEN 2 WHEN 'copy' THEN 1 ELSE 0 END worst FROM history h WHERE ${w.sql}`
   // Aggregate first, then join the newest row of each group for its descriptive columns.
-  const rows = all(`SELECT g.id, g.started, g.stopped, g.seconds, g.paused, g.parts, g.ids, g.watched, ${LIST_COLS},
+  const rows = all(`SELECT g.id, g.started, g.last_started, g.stopped, g.seconds, g.paused, g.parts, g.ids, g.watched, ${LIST_COLS},
       CASE g.worst WHEN 2 THEN 'transcode' WHEN 1 THEN 'copy' ELSE 'direct play' END decision,
       CASE WHEN h.duration > 0 THEN MIN(100, ROUND(g.reached * 100.0 / h.duration)) ELSE 0 END percent,
       COALESCE(NULLIF(u.friendly_name,''), u.username, h.user) user, u.sprite

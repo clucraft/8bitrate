@@ -148,9 +148,10 @@ export function graph(name: GraphName, o: { days: number; metric: Metric } & His
 
 /* ---------- users, libraries, items ---------- */
 
-export function watchTimes(f: HistoryFilter, days = [1, 7, 30, 0]) {
+/** `rolling` counts back from this very moment, like Tautulli's API does, instead of in calendar days. */
+export function watchTimes(f: HistoryFilter, days = [1, 7, 30, 0], rolling = false) {
   return days.map(d => {
-    const w = where({ ...f, after: since(d) }, 'h.')
+    const w = where({ ...f, ...(rolling ? { stopped_after: d > 0 ? now() - d * 86400 : undefined } : { after: since(d) }) }, 'h.')
     const r = get(`SELECT ${PLAYS} plays, COALESCE(SUM(h.seconds),0) seconds FROM history h WHERE ${w.sql}`, ...w.args)!
     return { days: d, plays: r.plays as number, seconds: r.seconds as number }
   })
